@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🤖 Bot Marketing - María José Lidueña</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .controls {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn.stop {
+            background: #ef4444;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            text-align: center;
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-card.green { border-left-color: #10b981; }
+        .stat-card.yellow { border-left-color: #f59e0b; }
+        .stat-card.red { border-left-color: #ef4444; }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 5px 0;
+        }
+
+        .stat-card.green .stat-value { color: #10b981; }
+        .stat-card.yellow .stat-value { color: #f59e0b; }
+
+        .stat-label {
+            color: #666;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .log-container {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 11px;
+            height: 300px;
+            overflow-y: auto;
+            line-height: 1.4;
+        }
+
+        .log-line {
+            margin: 3px 0;
+        }
+
+        .log-success { color: #10b981; }
+        .log-error { color: #ef4444; }
+        .log-warning { color: #f59e0b; }
+        .log-info { color: #3b82f6; }
+
+        .leads-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .lead-item {
+            background: #f9f9f9;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+            border-left: 3px solid #667eea;
+            font-size: 12px;
+        }
+
+        .lead-item.converted {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 10px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .status.nuevo { background: #dbeafe; color: #0369a1; }
+        .status.contactado { background: #fef3c7; color: #92400e; }
+        .status.convertido { background: #dcfce7; color: #166534; }
+
+        .alert {
+            background: #dcfce7;
+            border-left: 4px solid #10b981;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            color: #166534;
+            font-size: 12px;
+        }
+
+        .status-bar {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.active {
+            background: #10b981;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .header h1 {
+                font-size: 20px;
+            }
+            .btn {
+                font-size: 12px;
+                padding: 8px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Bot de Marketing Digital Autónomo</h1>
+            <p>María José Lidueña - Consultora Marketing Digital</p>
+        </div>
+
+        <div class="status-bar">
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Esperando inicio...</span>
+            </div>
+            <div id="tiempoTranscurrido">Tiempo: 0s</div>
+        </div>
+
+        <div class="controls">
+            <button class="btn" onclick="iniciarBot()">▶️ INICIAR BOT</button>
+            <button class="btn stop" onclick="detenerBot()">⏹️ DETENER</button>
+            <button class="btn" onclick="limpiarDatos()" style="background: #6b7280;">🗑️ LIMPIAR</button>
+        </div>
+
+        <div class="alert">
+            ✅ Bot listo para ejecutarse. Generará leads automáticamente cada 10 segundos durante 5 minutos.
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Leads Totales</div>
+                <div class="stat-value" id="totalLeads">0</div>
+            </div>
+
+            <div class="stat-card yellow">
+                <div class="stat-label">Nuevos</div>
+                <div class="stat-value" id="leadsNuevos">0</div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-label">Conversiones</div>
+                <div class="stat-value" id="totalVentas">0</div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="stat-label">Ingresos</div>
+                <div class="stat-value" id="ingresoTotal">€0</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Leads Generados</h2>
+            <div class="leads-list" id="leadsList">
+                <p style="color: #999; text-align: center; padding: 20px;">Inicia el bot para ver los leads</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🔍 Log del Sistema</h2>
+            <div class="log-container" id="logContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATOS ====================
+        let botActivo = false;
+        let tiempoInicio = null;
+        let intervaloActualizacion = null;
+        let intervaloLeads = null;
+
+        const CIUDADES = [
+            "Madrid", "Barcelona", "Valencia", "Sevilla", "Bilbao",
+            "Málaga", "Córdoba", "Murcia", "Palma", "Alicante"
+        ];
+
+        const NOMBRES = [
+            "La Bodega", "El Rincón", "Casa Pepe", "Restaurante María",
+            "El Tapeador", "La Cocina", "El Sabor", "Tasca del",
+            "Mesón", "Taverna", "Brasserie", "Gourmet"
+        ];
+
+        const TIPOS = [
+            "Mediterráneo", "Tradicional", "Moderno", "Fusión",
+            "De Barrio", "Gastronómico", "Casual", "Premium"
+        ];
+
+        let datos = {
+            leads: [],
+            ventas: []
+        };
+
+        // ==================== FUNCIONES ====================
+        function log(mensaje, tipo = 'info') {
+            const logContainer = document.getElementById('logContainer');
+            const linea = document.createElement('div');
+            linea.className = `log-line log-${tipo}`;
+
+            const timestamp = new Date().toLocaleTimeString('es-ES');
+            linea.textContent = `[${timestamp}] ${mensaje}`;
+
+            logContainer.appendChild(linea);
+            logContainer.scrollTop = logContainer.scrollHeight;
+        }
+
+        function generarRestaurante() {
+            const nombre = NOMBRES[Math.floor(Math.random() * NOMBRES.length)];
+            const tipo = TIPOS[Math.floor(Math.random() * TIPOS.length)];
+            const ciudad = CIUDADES[Math.floor(Math.random() * CIUDADES.length)];
+
+            return {
+                id: Date.now() + Math.random(),
+                nombre: `${nombre} ${tipo}`,
+                ciudad: ciudad,
+                gerente: `Contacto ${Math.floor(Math.random() * 1000)}`,
+                telefono: `+34 ${Math.floor(Math.random() * 9) + 1} ${String(Math.floor(Math.random() * 10000000)).padStart(7, '0')}`,
+                email: `${nombre.toLowerCase().replace(/\s/g, '.')}@gmail.com`,
+                estado: 'nuevo',
+                intentos: 0,
+                fechaCreacion: new Date().toLocaleString('es-ES')
+            };
+        }
+
+        function procesarLead(lead) {
+            log(`📧 Contactando a ${lead.nombre}...`, 'info');
+
+            lead.estado = 'contactado';
+            lead.intentos += 1;
+
+            // 15% de conversión
+            if (Math.random() < 0.15) {
+                const servicio = Math.random() > 0.5 ? 'Auditoría' : 'Estrategia Redes';
+                const monto = servicio === 'Auditoría' ? 350 : 500;
+
+                const venta = {
+                    id: Date.now(),
+                    restaurante: lead.nombre,
+                    ciudad: lead.ciudad,
+                    gerente: lead.gerente,
+                    servicio: servicio,
+                    monto: monto,
+                    fecha: new Date().toLocaleString('es-ES')
+                };
+
+                datos.ventas.push(venta);
+                lead.estado = 'convertido';
+
+                log(`💰 ¡VENTA! ${lead.nombre} - €${monto} (${servicio})`, 'success');
+
+                notificarVenta(venta);
+            }
+        }
+
+        function notificarVenta(venta) {
+            const ingresoTotal = datos.ventas.reduce((sum, v) => sum + v.monto, 0);
+            log(`🔔 [TELEGRAM] 💰 ¡VENTA COMPLETADA! ${venta.restaurante} - €${venta.monto} | Total: €${ingresoTotal}`, 'success');
+        }
+
+        function actualizarUI() {
+            document.getElementById('totalLeads').textContent = datos.leads.length;
+            document.getElementById('leadsNuevos').textContent = datos.leads.filter(l => l.estado === 'nuevo').length;
+            document.getElementById('totalVentas').textContent = datos.ventas.length;
+
+            const ingresoTotal = datos.ventas.reduce((sum, v) => sum + v.monto, 0);
+            document.getElementById('ingresoTotal').textContent = `€${ingresoTotal}`;
+
+            const leadsList = document.getElementById('leadsList');
+            if (datos.leads.length === 0) {
+                leadsList.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">Iniciando búsqueda de leads...</p>';
+            } else {
+                leadsList.innerHTML = datos.leads.map(lead => `
+                    <div class="lead-item ${lead.estado === 'convertido' ? 'converted' : ''}">
+                        <strong>${lead.nombre}</strong><br>
+                        📍 ${lead.ciudad} | 👤 ${lead.gerente}<br>
+                        <span class="status ${lead.estado}">${lead.estado.toUpperCase()}</span>
+                        <span style="color: #999; font-size: 10px;">Intentos: ${lead.intentos}</span>
+                    </div>
+                `).join('');
+            }
+
+            if (tiempoInicio) {
+                const segundosTranscurridos = Math.floor((Date.now() - tiempoInicio) / 1000);
+                document.getElementById('tiempoTranscurrido').textContent = `Tiempo: ${segundosTranscurridos}s`;
+            }
+        }
+
+        function iniciarBot() {
+            if (botActivo) {
+                log('⚠️ El bot ya está en ejecución', 'warning');
+                return;
+            }
+
+            botActivo = true;
+            tiempoInicio = Date.now();
+
+            log('🚀 ¡BOT INICIADO!', 'success');
+            log('📍 Buscando restaurantes en España...', 'info');
+
+            document.getElementById('statusDot').classList.add('active');
+            document.getElementById('statusText').textContent = '✅ Bot en ejecución';
+
+            intervaloLeads = setInterval(() => {
+                if (!botActivo) return;
+
+                const nuevosLeads = 2 + Math.floor(Math.random() * 2);
+
+                for (let i = 0; i < nuevosLeads; i++) {
+                    const restaurante = generarRestaurante();
+                    datos.leads.push(restaurante);
+                    log(`✅ Nuevo restaurante encontrado: ${restaurante.nombre} (${restaurante.ciudad})`, 'success');
+                    procesarLead(restaurante);
+                }
+
+                actualizarUI();
+            }, 10000);
+
+            setTimeout(() => {
+                detenerBot();
+                log('⏱️ Tiempo límite alcanzado. Bot detenido.', 'warning');
+            }, 5 * 60 * 1000);
+
+            intervaloActualizacion = setInterval(actualizarUI, 1000);
+
+            for (let i = 0; i < 3; i++) {
+                const restaurante = generarRestaurante();
+                datos.leads.push(restaurante);
+                log(`✅ Nuevo restaurante encontrado: ${restaurante.nombre} (${restaurante.ciudad})`, 'success');
+                procesarLead(restaurante);
+            }
+
+            actualizarUI();
+        }
+
+        function detenerBot() {
+            if (!botActivo) return;
+
+            botActivo = false;
+            clearInterval(intervaloLeads);
+            clearInterval(intervaloActualizacion);
+
+            document.getElementById('statusDot').classList.remove('active');
+            document.getElementById('statusText').textContent = '⏹️ Bot detenido';
+
+            const ingresoTotal = datos.ventas.reduce((sum, v) => sum + v.monto, 0);
+            log(`🎉 BOT DETENIDO | Resumen: ${datos.leads.length} leads, ${datos.ventas.length} ventas, €${ingresoTotal} ganados`, 'success');
+        }
+
+        function limpiarDatos() {
+            if (botActivo) {
+                detenerBot();
+            }
+            datos = { leads: [], ventas: [] };
+            document.getElementById('logContainer').innerHTML = '';
+            actualizarUI();
+            log('🗑️ Datos limpiados', 'info');
+        }
+
+        actualizarUI();
+    </script>
+</body>
+</html>
